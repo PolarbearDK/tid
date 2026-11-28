@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppCompat theme is required for AppCompatDelegate per-app language. Compose draws the UI. -->
+    <style name="Theme.Tid" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

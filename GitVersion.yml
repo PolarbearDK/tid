@@ -1,0 +1,6 @@
+# Version numbers come from git history and tags (https://gitversion.net), GitVersion 7 format.
+#  - Tag a commit on main as v1.2.3 -> release version 1.2.3
+#  - Commits on dev after that      -> 1.3.0-alpha.N (test builds)
+workflow: GitFlow/v1
+calculation:
+  tag-prefix: "[vV]?"

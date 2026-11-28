@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher icon (option 8 "Orange face") -->
+    <color name="icon_background">#EF6C00</color>
+    <color name="icon_ring">#FFFFFF</color>
+    <color name="icon_hands">#263238</color>
+</resources>
