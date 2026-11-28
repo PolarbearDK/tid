@@ -46,7 +46,7 @@ object RunningNotification {
         )
         val since = TimeRules.toLocal(startMs).format(TimeRules.HM)
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(customerName)
             .setContentText(context.getString(R.string.notif_since, since))
             .setOngoing(true)

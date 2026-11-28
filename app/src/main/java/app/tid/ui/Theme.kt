@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 object TidColors {
     val Go = Color(0xFF2E7D32)
     val Stop = Color(0xFFC62828)
+    val Switch = Color(0xFFEF6C00) // warm orange: "change task"
 }
 
 private val Light = lightColorScheme(

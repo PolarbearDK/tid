@@ -101,6 +101,24 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         }
     }
 
+    // A running task can be stopped from the notification while the stop page is open.
+    LaunchedEffect(running == null) { if (running == null) showStop = false }
+
+    // Pages replace the main screen; ← or the back gesture returns here.
+    val current = running
+    when {
+        editing != null -> {
+            val row = editing!!
+            EditEntryPage(vm, row, entries, customers, granularity, onDismiss = { editing = null }, onDelete = ::deleteWithUndo)
+            return
+        }
+        showStart -> { StartPage(vm, current, customers, granularity) { showStart = false }; return }
+        showStop && current != null -> { StopPage(vm, current, granularity) { showStop = false }; return }
+        showSettings -> { SettingsPage(granularity, vm::setGranularity) { showSettings = false }; return }
+        showCustomers -> { CustomersPage(vm, customers) { showCustomers = false }; return }
+        showExport -> { ExportPage(vm) { showExport = false }; return }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -125,7 +143,6 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         ) {
             item {
-                val current = running
                 if (current == null) {
                     IdleDeck(onStart = { showStart = true })
                 } else {
@@ -150,17 +167,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         }
     }
 
-    if (showStart) StartDialog(vm, running, customers, granularity) { showStart = false }
-    running?.let { if (showStop) StopDialog(vm, it, granularity) { showStop = false } }
-    editing?.let { row ->
-        EditEntryDialog(vm, row, entries, customers, granularity, onDismiss = { editing = null }, onDelete = ::deleteWithUndo)
-    }
-    if (autoStopped.isNotEmpty() && editing == null) {
+    if (autoStopped.isNotEmpty()) {
         AutoStoppedDialog(autoStopped, onEdit = { editing = it }, onKeep = { vm.acknowledge(autoStopped) })
     }
-    if (showSettings) SettingsDialog(granularity, vm::setGranularity) { showSettings = false }
-    if (showCustomers) CustomersDialog(vm, customers) { showCustomers = false }
-    if (showExport) ExportDialog(vm) { showExport = false }
 }
 
 /** Nothing running: one big green play button. */
@@ -226,9 +235,8 @@ private fun RunningCard(running: EntryRow, granularity: Int, onStop: () -> Unit,
                     icon = DeckIcons.SkipNext,
                     description = stringResource(R.string.switch_task),
                     onClick = onSwitch,
-                    container = MaterialTheme.colorScheme.surfaceVariant,
-                    content = MaterialTheme.colorScheme.onSurfaceVariant,
-                    size = 64.dp,
+                    container = TidColors.Switch,
+                    size = 88.dp,
                 )
             }
         }

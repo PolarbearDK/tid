@@ -25,12 +25,15 @@
     <string name="day_format">EEEE, d MMMM</string>
 
     <!-- Common buttons (used as icon descriptions) -->
-    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="hour_earlier">1 hour earlier</string>
+    <string name="hour_later">1 hour later</string>
+    <string name="step_earlier">%1$d min earlier</string>
+    <string name="step_later">%1$d min later</string>
+    <string name="reset_now">Reset to now</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
-    <string name="close">Close</string>
     <string name="edit">Edit</string>
-    <string name="now">Now</string>
 
     <!-- Start / stop / edit -->
     <string name="start_task">Start task</string>

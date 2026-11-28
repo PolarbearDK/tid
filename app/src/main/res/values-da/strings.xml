@@ -21,12 +21,15 @@
     <string name="day_format">EEEE d. MMMM</string>
 
     <!-- Common buttons -->
-    <string name="cancel">Annullér</string>
+    <string name="back">Tilbage</string>
+    <string name="hour_earlier">1 time tidligere</string>
+    <string name="hour_later">1 time senere</string>
+    <string name="step_earlier">%1$d min tidligere</string>
+    <string name="step_later">%1$d min senere</string>
+    <string name="reset_now">Nulstil til nu</string>
     <string name="save">Gem</string>
     <string name="delete">Slet</string>
-    <string name="close">Luk</string>
     <string name="edit">Ret</string>
-    <string name="now">Nu</string>
 
     <!-- Start / stop / edit -->
     <string name="start_task">Start opgave</string>
