@@ -22,12 +22,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0 # GitVersion needs the full history and tags
 
       # ---------- Version (GitVersion) ----------
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.x'
 
@@ -35,7 +35,7 @@ jobs:
         id: version
         run: |
           dotnet tool install --global GitVersion.Tool --version 7.0.1
-          dotnet-gitversion /output json > gitversion.json
+          dotnet-gitversion --output json > gitversion.json
           cat gitversion.json
           major=$(jq -r .Major gitversion.json)
           minor=$(jq -r .Minor gitversion.json)
@@ -48,7 +48,7 @@ jobs:
           echo "### Version $semver (versionCode $code)" >> "$GITHUB_STEP_SUMMARY"
 
       # ---------- Build ----------
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
