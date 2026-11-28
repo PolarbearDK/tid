@@ -23,7 +23,7 @@ object CsvExporter {
     fun write(context: Context, month: YearMonth, rows: List<EntryRow>): File {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val file = File(dir, fileName(month))
-        val sb = StringBuilder("﻿")
+        val sb = StringBuilder().append(Char(0xFEFF)) // UTF-8 BOM so Excel detects the encoding
         sb.append(HEADER.joinToString(";")).append("\r\n")
         for (row in rows) {
             val e = row.entry
