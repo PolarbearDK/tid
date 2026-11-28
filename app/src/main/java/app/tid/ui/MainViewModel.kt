@@ -61,11 +61,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return generateSequence(now) { it.minusMonths(1) }.takeWhile { it >= first }.toList()
     }
 
-    suspend fun exportIntent(month: YearMonth): Intent {
+    suspend fun exportIntent(month: YearMonth, chooserTitle: String): Intent {
         val from = TimeRules.toMs(month.atDay(1).atStartOfDay())
         val to = TimeRules.toMs(month.plusMonths(1).atDay(1).atStartOfDay())
         val rows = dao.finishedBetween(from, to)
         val file = withContext(Dispatchers.IO) { CsvExporter.write(tid, month, rows) }
-        return CsvExporter.shareIntent(tid, month, file)
+        return CsvExporter.shareIntent(tid, month, file, chooserTitle)
     }
 }

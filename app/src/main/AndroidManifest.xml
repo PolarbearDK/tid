@@ -7,7 +7,8 @@
         android:name=".TidApp"
         android:allowBackup="true"
         android:icon="@android:drawable/ic_menu_recent_history"
-        android:label="Tid"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Tid">
 
         <activity
@@ -23,6 +24,16 @@
 
         <receiver android:name=".notify.StopReceiver" android:exported="false" />
         <receiver android:name=".notify.MidnightReceiver" android:exported="false" />
+
+        <!-- Lets AppCompat remember the chosen app language on Android < 13. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

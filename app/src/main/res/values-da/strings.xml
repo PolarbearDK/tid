@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Top bar -->
+    <string name="customers">Kunder</string>
+    <string name="export">Eksportér</string>
+    <string name="settings">Indstillinger</string>
+
+    <!-- Main screen -->
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="switch_task">Skift opgave</string>
+    <string name="no_entries">Ingen registreringer endnu.</string>
+    <string name="today">I dag</string>
+    <string name="yesterday">I går</string>
+    <string name="since_so_far">Siden %1$s · %2$s indtil nu</string>
+    <string name="starts_later">Starter %1$s (tiden før er allerede faktureret på forrige registrering)</string>
+    <string name="auto_stopped_mark">⚠ stoppet automatisk ved midnat</string>
+    <string name="entry_deleted">Registrering slettet</string>
+    <string name="undo">Fortryd</string>
+    <string name="hours_unit">%1$s t</string>
+    <string name="day_format">EEEE d. MMMM</string>
+
+    <!-- Common buttons -->
+    <string name="cancel">Annullér</string>
+    <string name="save">Gem</string>
+    <string name="delete">Slet</string>
+    <string name="close">Luk</string>
+    <string name="edit">Ret</string>
+    <string name="now">Nu</string>
+
+    <!-- Start / stop / edit -->
+    <string name="start_task">Start opgave</string>
+    <string name="stop_customer">Stop %1$s</string>
+    <string name="stop_customer_at">Stop %1$s kl.</string>
+    <string name="start_at">Start kl.</string>
+    <string name="stop_at">Stop kl.</string>
+    <string name="started_at">Startet %1$s</string>
+    <string name="customer">Kunde</string>
+    <string name="description_optional">Beskrivelse (valgfri)</string>
+    <string name="new_customer">Ny kunde “%1$s” bliver oprettet</string>
+    <string name="error_start_before_stop">Den nye opgave kan ikke starte, før den igangværende stopper</string>
+    <string name="under_one_minute">Under 1 minut – registreringen bliver kasseret</string>
+    <string name="duration_summary">%1$s → %2$s (rundet op til %3$d min)</string>
+    <string name="edit_entry">Ret registrering</string>
+    <string name="start_label">Start</string>
+    <string name="end_label">Slut</string>
+    <string name="auto_stopped_warning">Stoppet automatisk ved midnat – tjek sluttidspunktet</string>
+    <string name="end_before_start">Slut skal være efter start</string>
+    <string name="overlaps">Overlapper med %1$s</string>
+
+    <!-- Auto-stop review -->
+    <string name="stopped_at_midnight">Stoppet ved midnat</string>
+    <string name="stopped_at_midnight_text">Disse opgaver kørte stadig ved midnat og blev stoppet kl. 23:59. Glemte du at stoppe dem?</string>
+    <string name="keep_as_is">Behold</string>
+
+    <!-- Settings -->
+    <string name="rounding">Afrunding</string>
+    <string name="rounding_text">Hver registrering rundes op til dette antal minutter. Ændringen påvirker ikke eksisterende registreringer, før du retter dem.</string>
+    <string name="minutes">%1$d min</string>
+    <string name="language">Sprog</string>
+    <string name="language_system">Følg telefonen</string>
+
+    <!-- Customers -->
+    <string name="no_customers">Ingen kunder endnu. De oprettes, når du starter en opgave.</string>
+    <string name="edit_customer">Ret kunde</string>
+    <string name="name">Navn</string>
+    <string name="cvr">CVR</string>
+    <string name="cvr_value">CVR %1$s</string>
+    <string name="duplicate_customer">Der findes allerede en kunde med det navn</string>
+
+    <!-- Export -->
+    <string name="export_month">Eksportér måned som CSV</string>
+    <string name="export_chooser">Eksportér %1$s</string>
+
+    <!-- Notification -->
+    <string name="notif_channel">Igangværende opgave</string>
+    <string name="notif_since">Siden %1$s</string>
+    <string name="notif_stop">Stop nu</string>
+</resources>

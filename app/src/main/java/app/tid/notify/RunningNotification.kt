@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import app.tid.R
 import app.tid.domain.TimeRules
 import app.tid.ui.MainActivity
 
@@ -24,7 +25,7 @@ object RunningNotification {
     private const val ID = 1
 
     fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL, "Running task", NotificationManager.IMPORTANCE_LOW)
+        val channel = NotificationChannel(CHANNEL, context.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW)
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -47,11 +48,11 @@ object RunningNotification {
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_recent_history)
             .setContentTitle(customerName)
-            .setContentText("Since $since")
+            .setContentText(context.getString(R.string.notif_since, since))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
-            .addAction(0, "Stop now", stop)
+            .addAction(0, context.getString(R.string.notif_stop), stop)
             .build()
         NotificationManagerCompat.from(context).notify(ID, notification)
     }

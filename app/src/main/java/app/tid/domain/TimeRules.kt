@@ -52,7 +52,7 @@ object TimeRules {
     }
 
     /** 105 -> "1,75" */
-    fun formatHours(minutes: Int): String = String.format(DANISH, "%.2f", minutes / 60.0)
+    fun formatHours(minutes: Int, locale: Locale = DANISH): String = String.format(locale, "%.2f", minutes / 60.0)
 
     /** 105 -> "1:45" */
     fun formatDuration(minutes: Int): String = String.format(Locale.ROOT, "%d:%02d", minutes / 60, minutes % 60)

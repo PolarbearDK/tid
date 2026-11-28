@@ -50,14 +50,14 @@ object CsvExporter {
         return file
     }
 
-    fun shareIntent(context: Context, month: YearMonth, file: File): Intent {
+    fun shareIntent(context: Context, month: YearMonth, file: File, chooserTitle: String): Intent {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/csv")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "Tid $month")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return Intent.createChooser(send, "Export ${fileName(month)}")
+        return Intent.createChooser(send, chooserTitle)
     }
 
     private fun escape(value: String): String =
