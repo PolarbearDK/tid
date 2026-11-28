@@ -13,13 +13,34 @@ android {
         applicationId = "app.tid"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        // Set by the GitHub Actions build from GitVersion (-PversionName=1.2.3 -PversionCode=10203).
+        // versionCode = major*10000 + minor*100 + patch, so it always grows with the version.
+        // Local builds fall back to a placeholder.
+        versionName = providers.gradleProperty("versionName").getOrElse("0.0.0-local")
+        versionCode = providers.gradleProperty("versionCode").getOrElse("1").toInt()
+    }
+
+    // Release signing. The keystore and passwords live OUTSIDE the repo, in ~/.gradle/gradle.properties:
+    //   TID_KEYSTORE, TID_KEYSTORE_PASSWORD, TID_KEY_ALIAS, TID_KEY_PASSWORD
+    // Without them the release build is simply unsigned.
+    val keystorePath = providers.gradleProperty("TID_KEYSTORE").orNull
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = providers.gradleProperty("TID_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("TID_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("TID_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

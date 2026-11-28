@@ -246,11 +246,15 @@ fun TimeSelector(
     }
     Column {
         Text(label, style = MaterialTheme.typography.labelLarge)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { set(value.minusHours(1)) }) {
+        Row(
+            Modifier.padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            StepButton(onClick = { set(value.minusHours(1)) }) {
                 Icon(DeckIcons.DoubleLeft, stringResource(R.string.hour_earlier))
             }
-            IconButton(onClick = { set(TimeRules.snapDown(value, granularity)) }) {
+            StepButton(onClick = { set(TimeRules.snapDown(value, granularity)) }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.step_earlier, granularity))
             }
             Box(
@@ -275,20 +279,37 @@ fun TimeSelector(
                     )
                 }
             }
-            IconButton(onClick = { set(TimeRules.snapUp(value, granularity)) }) {
+            StepButton(onClick = { set(TimeRules.snapUp(value, granularity)) }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.step_later, granularity))
             }
-            IconButton(onClick = { set(value.plusHours(1)) }) {
+            StepButton(onClick = { set(value.plusHours(1)) }) {
                 Icon(DeckIcons.DoubleRight, stringResource(R.string.hour_later))
             }
             if (onReset != null) {
-                IconButton(onClick = onReset, enabled = !isLive) {
+                StepButton(onClick = onReset, enabled = !isLive) {
                     Icon(Icons.Filled.Refresh, stringResource(R.string.reset_now))
                 }
             }
         }
     }
 }
+
+/** Grey round button used in the time selector (same grey as a disabled start button). */
+@Composable
+private fun StepButton(onClick: () -> Unit, enabled: Boolean = true, content: @Composable () -> Unit) =
+    FilledIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        modifier = Modifier.size(44.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            disabledContentColor = MaterialTheme.colorScheme.outline,
+        ),
+        content = content,
+    )
 
 /** Free-text customer name with recent/matching customers as chips. New names are allowed. */
 @Composable
