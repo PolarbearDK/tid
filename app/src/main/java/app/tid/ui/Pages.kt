@@ -38,7 +38,6 @@ import app.tid.R
 import app.tid.data.Customer
 import app.tid.data.Entry
 import app.tid.data.EntryRow
-import app.tid.data.Settings
 import app.tid.domain.TimeRules
 import app.tid.export.CsvExporter
 import kotlinx.coroutines.launch
@@ -60,16 +59,11 @@ private fun DescriptionField(value: String, onChange: (String) -> Unit) = Outlin
 )
 
 @Composable
-private fun DurationText(rawMinutes: Int, granularity: Int) {
+private fun DurationText(rawMinutes: Int) {
     val text = if (rawMinutes < 1) {
         stringResource(R.string.under_one_minute)
     } else {
-        stringResource(
-            R.string.duration_summary,
-            TimeRules.formatDuration(rawMinutes),
-            hoursText(TimeRules.billedMinutes(rawMinutes, granularity)),
-            granularity,
-        )
+        stringResource(R.string.duration_summary, TimeRules.formatDuration(rawMinutes))
     }
     Text(text, style = MaterialTheme.typography.bodySmall)
 }
@@ -86,7 +80,6 @@ fun StartPage(
     vm: MainViewModel,
     running: EntryRow?,
     customers: List<Customer>,
-    granularity: Int,
     onDismiss: () -> Unit,
 ) {
     val now = liveNow()
@@ -134,7 +127,6 @@ fun StartPage(
                 label = stringResource(R.string.stop_customer_at, running.customerName),
                 value = stopAt,
                 onChange = { stopSet = it },
-                granularity = granularity,
                 min = runningStart,
                 max = { TimeRules.nowMinute() },
                 isLive = stopSet == null,
@@ -148,7 +140,6 @@ fun StartPage(
             label = stringResource(R.string.start_at),
             value = startAt,
             onChange = { startSet = it },
-            granularity = granularity,
             min = LocalDate.now().atStartOfDay(),
             max = { TimeRules.nowMinute() },
             isLive = startSet == null && (startLive || stopSet == null),
@@ -159,7 +150,7 @@ fun StartPage(
 }
 
 @Composable
-fun StopPage(vm: MainViewModel, running: EntryRow, granularity: Int, onDismiss: () -> Unit) {
+fun StopPage(vm: MainViewModel, running: EntryRow, onDismiss: () -> Unit) {
     val now = liveNow()
     var endSet by remember { mutableStateOf<LocalDateTime?>(null) }
     var description by remember { mutableStateOf(running.entry.description) }
@@ -187,25 +178,23 @@ fun StopPage(vm: MainViewModel, running: EntryRow, granularity: Int, onDismiss: 
             label = stringResource(R.string.stop_at),
             value = endAt,
             onChange = { endSet = it },
-            granularity = granularity,
             min = start,
             max = { TimeRules.nowMinute() },
             isLive = endSet == null,
             onReset = { endSet = null },
         )
         DescriptionField(description) { description = it }
-        DurationText(raw, granularity)
+        DurationText(raw)
     }
 }
 
-/** Edit a finished entry. Saving re-rounds it with the current granularity. */
+/** Edit a finished entry. */
 @Composable
 fun EditEntryPage(
     vm: MainViewModel,
     row: EntryRow,
     allEntries: List<EntryRow>,
     customers: List<Customer>,
-    granularity: Int,
     onDismiss: () -> Unit,
     onDelete: (Entry) -> Unit,
 ) {
@@ -247,11 +236,11 @@ fun EditEntryPage(
         if (row.entry.autoStopped) ErrorText(stringResource(R.string.auto_stopped_warning))
         CustomerField(name, { name = it }, customers)
         DescriptionField(description) { description = it }
-        TimeSelector(stringResource(R.string.start_label), startAt, { startAt = it }, granularity,
+        TimeSelector(stringResource(R.string.start_label), startAt, { startAt = it },
             min = dayStart, max = { dayEnd })
-        TimeSelector(stringResource(R.string.end_label), endAt, { endAt = it }, granularity,
+        TimeSelector(stringResource(R.string.end_label), endAt, { endAt = it },
             min = dayStart, max = { dayEnd })
-        if (raw < 1) ErrorText(stringResource(R.string.end_before_start)) else DurationText(raw, granularity)
+        if (raw < 1) ErrorText(stringResource(R.string.end_before_start)) else DurationText(raw)
         if (overlaps.isNotEmpty()) {
             ErrorText(stringResource(R.string.overlaps, overlaps.joinToString { it.customerName + " " + timeRange(it.entry) }))
         }
@@ -282,9 +271,9 @@ fun AutoStoppedDialog(rows: List<EntryRow>, onEdit: (EntryRow) -> Unit, onKeep: 
     )
 }
 
-/** Cog page: rounding and language. Changes apply immediately; ← goes back. */
+/** Cog page: language. Changes apply immediately; ← goes back. */
 @Composable
-fun SettingsPage(granularity: Int, onSelectGranularity: (Int) -> Unit, onDismiss: () -> Unit) {
+fun SettingsPage(onDismiss: () -> Unit) {
     // "" = follow phone. AppCompat stores the choice and recreates the activity.
     val currentLanguage = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-')
     val languages = listOf(
@@ -293,14 +282,6 @@ fun SettingsPage(granularity: Int, onSelectGranularity: (Int) -> Unit, onDismiss
         "en" to "English",
     )
     Page(title = stringResource(R.string.settings), onBack = onDismiss) {
-        Column {
-            Text(stringResource(R.string.rounding), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.rounding_text), style = MaterialTheme.typography.bodySmall)
-            Settings.GRANULARITY_OPTIONS.forEach { option ->
-                RadioRow(stringResource(R.string.minutes, option), option == granularity) { onSelectGranularity(option) }
-            }
-        }
-        HorizontalDivider()
         Column {
             Text(stringResource(R.string.language), style = MaterialTheme.typography.titleSmall)
             languages.forEach { (tag, label) ->

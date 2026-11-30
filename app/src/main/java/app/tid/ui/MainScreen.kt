@@ -68,7 +68,6 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     val entries by vm.entries.collectAsStateWithLifecycle()
     val customers by vm.customers.collectAsStateWithLifecycle()
     val autoStopped by vm.autoStopped.collectAsStateWithLifecycle()
-    val granularity by vm.granularity.collectAsStateWithLifecycle()
 
     // rememberSaveable: dialogs survive the activity restart caused by a language change or rotation.
     var showStart by rememberSaveable { mutableStateOf(false) }
@@ -109,12 +108,12 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     when {
         editing != null -> {
             val row = editing!!
-            EditEntryPage(vm, row, entries, customers, granularity, onDismiss = { editing = null }, onDelete = ::deleteWithUndo)
+            EditEntryPage(vm, row, entries, customers, onDismiss = { editing = null }, onDelete = ::deleteWithUndo)
             return
         }
-        showStart -> { StartPage(vm, current, customers, granularity) { showStart = false }; return }
-        showStop && current != null -> { StopPage(vm, current, granularity) { showStop = false }; return }
-        showSettings -> { SettingsPage(granularity, vm::setGranularity) { showSettings = false }; return }
+        showStart -> { StartPage(vm, current, customers) { showStart = false }; return }
+        showStop && current != null -> { StopPage(vm, current) { showStop = false }; return }
+        showSettings -> { SettingsPage { showSettings = false }; return }
         showCustomers -> { CustomersPage(vm, customers) { showCustomers = false }; return }
         showExport -> { ExportPage(vm) { showExport = false }; return }
     }
@@ -146,7 +145,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 if (current == null) {
                     IdleDeck(onStart = { showStart = true })
                 } else {
-                    RunningCard(current, granularity, onStop = { showStop = true }, onSwitch = { showStart = true })
+                    RunningCard(current, onStop = { showStop = true }, onSwitch = { showStart = true })
                 }
             }
             entries
@@ -193,7 +192,7 @@ private fun IdleDeck(onStart: () -> Unit) {
 
 /** Something running: customer, elapsed time, big red stop and a smaller "switch task". */
 @Composable
-private fun RunningCard(running: EntryRow, granularity: Int, onStop: () -> Unit, onSwitch: () -> Unit) {
+private fun RunningCard(running: EntryRow, onStop: () -> Unit, onSwitch: () -> Unit) {
     val now by rememberNowMinute()
     val start = running.entry.startMs
     val raw = TimeRules.rawMinutes(start, now).coerceAtLeast(0)
@@ -215,7 +214,7 @@ private fun RunningCard(running: EntryRow, granularity: Int, onStop: () -> Unit,
             }
             Text(
                 if (start > now) stringResource(R.string.starts_later, startText)
-                else stringResource(R.string.since_so_far, startText, hoursText(TimeRules.billedMinutes(raw, granularity))),
+                else stringResource(R.string.since_so_far, startText, hoursText(raw)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -245,7 +244,7 @@ private fun RunningCard(running: EntryRow, granularity: Int, onStop: () -> Unit,
 
 @Composable
 private fun DayHeader(day: LocalDate, rows: List<EntryRow>) {
-    val total = rows.sumOf { billed(it.entry) }
+    val total = rows.sumOf { minutes(it.entry) }
     val pattern = stringResource(R.string.day_format)
     val locale = uiLocale()
     val label = when (day) {
@@ -272,7 +271,7 @@ private fun EntryItem(row: EntryRow, onClick: () -> Unit) {
                 modifier = Modifier.padding(end = 12.dp),
             )
             Text(row.customerName, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Text(TimeRules.formatHours(billed(row.entry), uiLocale()))
+            Text(TimeRules.formatHours(minutes(row.entry), uiLocale()))
         }
         if (row.entry.description.isNotBlank()) {
             Text(
@@ -291,5 +290,5 @@ private fun EntryItem(row: EntryRow, onClick: () -> Unit) {
     }
 }
 
-private fun billed(entry: Entry): Int =
-    TimeRules.billedMinutes(TimeRules.rawMinutes(entry.startMs, entry.endMs ?: entry.startMs), entry.granularity)
+private fun minutes(entry: Entry): Int =
+    TimeRules.rawMinutes(entry.startMs, entry.endMs ?: entry.startMs)

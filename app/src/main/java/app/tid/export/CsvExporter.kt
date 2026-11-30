@@ -9,13 +9,12 @@ import java.io.File
 import java.time.YearMonth
 
 /**
- * One CSV per month, tuned for Danish Excel: ';' separator, decimal comma,
- * UTF-8 BOM (so æøå display correctly) and CRLF line endings.
+ * One CSV per month, tuned for Danish Excel: ';' separator, UTF-8 BOM (so æøå display
+ * correctly) and CRLF line endings. Start/End are exported unmodified; Minutes = End - Start.
  */
 object CsvExporter {
     private val HEADER = listOf(
-        "Date", "Customer", "CVR", "Description", "Start", "End",
-        "Hours", "Minutes", "RawMinutes", "Granularity", "EntryId",
+        "Date", "Customer", "CVR", "Description", "Start", "End", "Minutes", "EntryId",
     )
 
     fun fileName(month: YearMonth) = "tid-$month.csv"
@@ -29,8 +28,6 @@ object CsvExporter {
             val e = row.entry
             val end = e.endMs ?: continue
             val start = TimeRules.toLocal(e.startMs)
-            val raw = TimeRules.rawMinutes(e.startMs, end)
-            val billed = TimeRules.billedMinutes(raw, e.granularity)
             val fields = listOf(
                 start.toLocalDate().toString(),
                 row.customerName,
@@ -38,10 +35,7 @@ object CsvExporter {
                 e.description,
                 start.format(TimeRules.HM),
                 TimeRules.toLocal(end).format(TimeRules.HM),
-                TimeRules.formatHours(billed),
-                billed.toString(),
-                raw.toString(),
-                e.granularity.toString(),
+                TimeRules.rawMinutes(e.startMs, end).toString(),
                 e.uuid,
             )
             sb.append(fields.joinToString(";") { escape(it) }).append("\r\n")

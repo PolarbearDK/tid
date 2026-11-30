@@ -4,7 +4,6 @@ import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import app.tid.data.Customer
 import app.tid.data.Entry
-import app.tid.data.Settings
 import app.tid.data.TidDao
 import app.tid.notify.MidnightReceiver
 import app.tid.notify.RunningNotification
@@ -16,15 +15,14 @@ import java.time.LocalDate
 class Tracker(
     private val context: Context,
     private val dao: TidDao,
-    private val settings: Settings,
 ) {
     private val mutex = Mutex()
 
     /**
      * Starts a task. If a task is running it is stopped first at [stopRunningAtMs] (or now).
      *
-     * No-overbilling rule: if the last entry for the same customer is still "paid for" at the
-     * requested start (its rounded end is later), the start is moved to that rounded end.
+     * No-double-billing rule: if the requested start falls inside the last entry for the same
+     * customer, the start is moved to that entry's end.
      */
     suspend fun start(
         customerName: String,
@@ -38,17 +36,10 @@ class Tracker(
         val customer = findOrCreateCustomer(customerName)
         var start = TimeRules.truncate(startMs)
         dao.lastFinishedFor(customer.id)?.let { prev ->
-            val coveredUntil = TimeRules.billedEndMs(prev.startMs, prev.endMs!!, prev.granularity)
-            if (start >= prev.startMs && start < coveredUntil) start = coveredUntil
+            val prevEnd = prev.endMs!!
+            if (start >= prev.startMs && start < prevEnd) start = prevEnd
         }
-        dao.insertEntry(
-            Entry(
-                customerId = customer.id,
-                description = description.trim(),
-                startMs = start,
-                granularity = settings.granularity.value,
-            )
-        )
+        dao.insertEntry(Entry(customerId = customer.id, description = description.trim(), startMs = start))
         dao.touchCustomer(customer.id, System.currentTimeMillis())
         RunningNotification.show(context, customer.name, start)
         MidnightReceiver.schedule(context)
@@ -72,14 +63,13 @@ class Tracker(
         }
     }
 
-    /** Saving an edit re-rounds the entry with the current granularity and clears the auto-stop flag. */
+    /** Saving an edit clears the auto-stop flag. */
     suspend fun saveEdit(entry: Entry, customerName: String) = mutex.withLock {
         val customer = findOrCreateCustomer(customerName)
         dao.updateEntry(
             entry.copy(
                 customerId = customer.id,
                 description = entry.description.trim(),
-                granularity = settings.granularity.value,
                 autoStopped = false,
             )
         )
@@ -123,7 +113,6 @@ class Tracker(
             entry.copy(
                 endMs = end,
                 description = description.trim(),
-                granularity = settings.granularity.value,
                 autoStopped = auto,
             )
         )

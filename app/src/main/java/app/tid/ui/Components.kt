@@ -221,7 +221,7 @@ fun liveNow(): LocalDateTime = TimeRules.toLocal(TimeRules.truncate(rememberNowM
 
 /**
  * Time selector:  «  ‹  10:07  ›  »  ⟲
- * « / » = ±1 hour (plain offset). ‹ / › = ±granularity, snapping to the grid (10:07 -> 10:00 -> 09:45).
+ * « / » = ±1 hour (plain offset). ‹ / › = ±15 min, snapping to the quarter (10:07 -> 10:00 -> 09:45).
  * Tap the time for a clock dialog. ⟲ (only when [onReset] is given) returns to live "now".
  * [max] is a function so "now" is evaluated when a button is pressed, not when the page opened.
  */
@@ -230,7 +230,6 @@ fun TimeSelector(
     label: String,
     value: LocalDateTime,
     onChange: (LocalDateTime) -> Unit,
-    granularity: Int,
     min: LocalDateTime? = null,
     max: () -> LocalDateTime? = { null },
     isLive: Boolean = false,
@@ -254,8 +253,8 @@ fun TimeSelector(
             StepButton(onClick = { set(value.minusHours(1)) }) {
                 Icon(DeckIcons.DoubleLeft, stringResource(R.string.hour_earlier))
             }
-            StepButton(onClick = { set(TimeRules.snapDown(value, granularity)) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.step_earlier, granularity))
+            StepButton(onClick = { set(TimeRules.snapDown(value)) }) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.step_earlier, TimeRules.STEP_MINUTES))
             }
             Box(
                 Modifier
@@ -279,8 +278,8 @@ fun TimeSelector(
                     )
                 }
             }
-            StepButton(onClick = { set(TimeRules.snapUp(value, granularity)) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.step_later, granularity))
+            StepButton(onClick = { set(TimeRules.snapUp(value)) }) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.step_later, TimeRules.STEP_MINUTES))
             }
             StepButton(onClick = { set(value.plusHours(1)) }) {
                 Icon(DeckIcons.DoubleRight, stringResource(R.string.hour_later))

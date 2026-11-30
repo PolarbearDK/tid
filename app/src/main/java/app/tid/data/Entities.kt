@@ -17,8 +17,7 @@ data class Customer(
 
 /**
  * One block of work. Times are epoch millis truncated to whole minutes.
- * [endMs] == null means the entry is running.
- * [granularity] is the rounding (minutes) frozen when the entry was stopped or last edited.
+ * [endMs] == null means the entry is running. Times are never rounded.
  */
 @Entity(tableName = "entries", indices = [Index("customerId"), Index("startMs")])
 data class Entry(
@@ -28,7 +27,6 @@ data class Entry(
     val description: String = "",
     val startMs: Long,
     val endMs: Long? = null,
-    val granularity: Int,
     /** Stopped automatically at 23:59 and not yet reviewed by the user. */
     val autoStopped: Boolean = false,
 )

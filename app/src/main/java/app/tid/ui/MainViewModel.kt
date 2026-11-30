@@ -12,7 +12,6 @@ import app.tid.domain.TimeRules
 import app.tid.export.CsvExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,7 +23,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = tid.db.dao()
     private val tracker = tid.tracker
 
-    val granularity: StateFlow<Int> = tid.settings.granularity
     val customers = dao.customers().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val running = dao.runningFlow().stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val entries = dao.finishedSince(TimeRules.toMs(LocalDate.now().minusDays(62).atStartOfDay()))
@@ -47,8 +45,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshNotification() = viewModelScope.launch { tracker.onAppResumed() }
-
-    fun setGranularity(minutes: Int) = tid.settings.setGranularity(minutes)
 
     suspend fun lastDescription(customerId: Long): String = tracker.lastDescription(customerId)
 

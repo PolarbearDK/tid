@@ -43,7 +43,7 @@
     <string name="new_customer">Ny kunde “%1$s” bliver oprettet</string>
     <string name="error_start_before_stop">Den nye opgave kan ikke starte, før den igangværende stopper</string>
     <string name="under_one_minute">Under 1 minut – registreringen bliver kasseret</string>
-    <string name="duration_summary">%1$s → %2$s (rundet op til %3$d min)</string>
+    <string name="duration_summary">Varighed: %1$s</string>
     <string name="edit_entry">Ret registrering</string>
     <string name="start_label">Start</string>
     <string name="end_label">Slut</string>
@@ -57,9 +57,6 @@
     <string name="keep_as_is">Behold</string>
 
     <!-- Settings -->
-    <string name="rounding">Afrunding</string>
-    <string name="rounding_text">Hver registrering rundes op til dette antal minutter. Ændringen påvirker ikke eksisterende registreringer, før du retter dem.</string>
-    <string name="minutes">%1$d min</string>
     <string name="language">Sprog</string>
     <string name="language_system">Følg telefonen</string>
 
